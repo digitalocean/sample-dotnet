@@ -7,9 +7,11 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorPages();
 builder.Services.AddDbContext<GettingStartedMovieContext>(options =>
-{
-    var match = Regex.Match(Environment.GetEnvironmentVariable("DATABASE_URL") ?? "", @"postgres://(.*):(.*)@(.*):(.*)/(.*)");
-    options.UseNpgsql($"Server={match.Groups[3]};Port={match.Groups[4]};User Id={match.Groups[1]};Password={match.Groups[2]};Database={match.Groups[5]};sslmode=Prefer;Trust Server Certificate=true");
+{    
+    // DigitalOcean App Platform
+    var match = Regex.Match(System.Environment.GetEnvironmentVariable("DATABASE_URL") ?? "", @"postgresql(?:ql)?://([^:]+):([^@]+)@([^:]+):(\d+)/([^?]+)");
+    var connectionString = $"Host={match.Groups[3]};Port={match.Groups[4]};Username={match.Groups[1]};Password={match.Groups[2]};Database={match.Groups[5]};SSL Mode=Require;Trust Server Certificate=true";
+    options.UseNpgsql(connectionString);
 });
 
 var app = builder.Build();
